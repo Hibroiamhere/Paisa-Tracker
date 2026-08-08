@@ -1,0 +1,9 @@
+{
+  "name": "cordova-plugin-privacyscreen",
+  "version": "1.0.0",
+  "description": "Blocks screenshots and blanks app in recents",
+  "cordova": { "id": "cordova-plugin-privacyscreen", "platforms": ["android"] },
+  "keywords": ["cordova", "privacy", "ecosystem:cordova", "cordova-android"],
+  "author": "TheOwl",
+  "license": "MIT"
+}

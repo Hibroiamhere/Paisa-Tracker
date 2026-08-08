@@ -1,0 +1,14 @@
+# Build toolchains (not part of the source)
+android-sdk/
+gradle-8.7/
+jdk-17.0.12+7/
+
+# Cordova build output
+node_modules/
+platforms/
+plugins/
+
+# OS noise
+.sudo_as_admin_successful
+.DS_Store
+Thumbs.db

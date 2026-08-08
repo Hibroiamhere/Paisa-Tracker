@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#4A148C" id="metaTheme">
+    <title>Paisa Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ============ WELCOME / ONBOARDING (first run) ============ -->
+    <div id="welcomeScreen" class="screen welcome-screen" style="display:none;">
+        <div class="welcome-content">
+            <div class="welcome-owl">🦉</div>
+            <h1 class="welcome-title" id="welcomeTitle">Welcome to Paisa Tracker</h1>
+            <p class="welcome-sub" id="welcomeSub">Aapka apna kharcha tracker — by TheOwl</p>
+
+            <!-- STEP 1: Name -->
+            <div class="welcome-step" id="wstep1">
+                <div class="onboard-illus">👋</div>
+                <h3>Aapka naam kya hai?</h3>
+                <p class="step-hint">Hum aapko naam se welcome karenge</p>
+                <input type="text" id="onboardName" class="onboard-input" placeholder="Apna naam likhein" maxlength="40">
+                <button class="btn-primary btn-block" id="onboardNameNext">Aage badhein →</button>
+            </div>
+
+            <!-- STEP 2: PIN -->
+            <div class="welcome-step" id="wstep2" style="display:none;">
+                <div class="onboard-illus">🔒</div>
+                <h3>Ek 4-digit PIN banayein</h3>
+                <p class="step-hint">Ye PIN aapka data surakshit rakhega. Kisi ko mat batana!</p>
+                <div class="pin-dots onboard-pin-dots">
+                    <div class="pin-dot" data-i="0"></div>
+                    <div class="pin-dot" data-i="1"></div>
+                    <div class="pin-dot" data-i="2"></div>
+                    <div class="pin-dot" data-i="3"></div>
+                </div>
+                <p class="setup-msg" id="onboardPinMsg"></p>
+                <div class="keypad onboard-keypad">
+                    <button class="key" data-onum="1">1</button>
+                    <button class="key" data-onum="2">2</button>
+                    <button class="key" data-onum="3">3</button>
+                    <button class="key" data-onum="4">4</button>
+                    <button class="key" data-onum="5">5</button>
+                    <button class="key" data-onum="6">6</button>
+                    <button class="key" data-onum="7">7</button>
+                    <button class="key" data-onum="8">8</button>
+                    <button class="key" data-onum="9">9</button>
+                    <button class="key key-empty"></button>
+                    <button class="key" data-onum="0">0</button>
+                    <button class="key key-action" id="onboardPinDel">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Current balance -->
+            <div class="welcome-step" id="wstep3" style="display:none;">
+                <div class="onboard-illus">💰</div>
+                <h3>Abhi aapke paas kitne paise hain?</h3>
+                <p class="step-hint">Aap current balance add kar sakte hain. Chinta na karein, baad mein bhi edit kar sakte hain.</p>
+                <div class="input-with-prefix big onboard-bal">
+                    <span class="input-prefix">₹</span>
+                    <input type="number" id="onboardBalance" class="" placeholder="0" inputmode="decimal" min="0">
+                </div>
+                <div class="onboard-actions">
+                    <button class="btn-outline" id="onboardSkipBalance">Skip karo</button>
+                    <button class="btn-primary" id="onboardBalanceNext">Save karein</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: Wallet breakdown (optional, shown if balance > 0) -->
+            <div class="welcome-step" id="wstep4" style="display:none;">
+                <div class="onboard-illus">💳</div>
+                <h3>Paise kahan rakhe hain?</h3>
+                <p class="step-hint">Cash, UPI aur Bank mein baant dein. Sum total aapke balance ke barabar hona chahiye.</p>
+                <div id="onboardWalletBreakup" class="wallet-breakup"></div>
+                <p class="breakup-status" id="breakupStatus"></p>
+                <button class="btn-primary btn-block" id="onboardFinish">Shuru karein 🚀</button>
+            </div>
+
+            <div class="welcome-dots" id="welcomeDots">
+                <span class="wdot active"></span><span class="wdot"></span><span class="wdot"></span>
+            </div>
+            <p class="welcome-by">by <strong>TheOwl</strong> 🦉</p>
+        </div>
+    </div>
+
+    <!-- ============ APP LOCK SCREEN ============ -->
+    <div id="lockScreen" class="screen lock-screen">
+        <div class="lock-content">
+            <div class="lock-logo">
+                <span class="lock-owl">🦉</span>
+            </div>
+            <h1 class="lock-title">Paisa Tracker</h1>
+            <p class="lock-subtitle" id="lockSubtitle">Enter your PIN</p>
+            <div class="pin-dots">
+                <div class="pin-dot" data-i="0"></div>
+                <div class="pin-dot" data-i="1"></div>
+                <div class="pin-dot" data-i="2"></div>
+                <div class="pin-dot" data-i="3"></div>
+            </div>
+            <div id="setupPinMsg" class="setup-msg"></div>
+            <div class="keypad">
+                <button class="key" data-num="1">1</button>
+                <button class="key" data-num="2">2</button>
+                <button class="key" data-num="3">3</button>
+                <button class="key" data-num="4">4</button>
+                <button class="key" data-num="5">5</button>
+                <button class="key" data-num="6">6</button>
+                <button class="key" data-num="7">7</button>
+                <button class="key" data-num="8">8</button>
+                <button class="key" data-num="9">9</button>
+                <button class="key key-empty" id="biometricBtn" title="Biometric">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3.5-1 6.8-2.8 9.6M3 15.4c.6-1.3 1-2.8 1-4.4 0-4.4 3.6-8 8-8s8 3.6 8 8c0 1.6-.4 3.1-1 4.4M8 11c0 2 .3 4 .9 5.8m2.3 2.5c.6-1.7.9-3.5.9-5.3m-2.1-9.2C13.6 3.4 18 7.3 18 11"/></svg>
+                </button>
+                <button class="key" data-num="0">0</button>
+                <button class="key key-action" data-action="delete" title="Delete">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+                </button>
+            </div>
+            <button class="forgot-pin" id="forgotPinBtn">Forgot PIN?</button>
+        </div>
+    </div>
+
+    <!-- ============ MAIN APP ============ -->
+    <div id="app" class="app" style="display:none;">
+
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-top">
+                <div class="greeting">
+                    <p class="greeting-text" id="greetingText">Namaste!</p>
+                    <p class="date-today" id="dateToday"></p>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="searchBtn" title="Search">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+                    <button class="icon-btn" id="themeToggleBtn" title="Toggle theme">
+                        <svg id="themeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="balance-card" id="balanceCard">
+                <div class="balance-top">
+                    <p class="balance-label">Total Balance <button class="eye-btn" id="toggleBalanceVis" title="Hide balance">
+                        <svg id="eyeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button></p>
+                    <button class="wallet-chip" id="walletSwitchBtn" title="Switch wallet">
+                        <span id="currentWalletName">💼 All</span>
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                </div>
+                <h2 class="balance-amount" id="totalBalance">₹0.00</h2>
+                <div class="balance-stats">
+                    <div class="stat income-stat">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                        <div><p class="stat-label">Income</p><p class="stat-value" id="totalIncome">₹0</p></div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat expense-stat">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                        <div><p class="stat-label">Expense</p><p class="stat-value" id="totalExpense">₹0</p></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- SEARCH BAR -->
+        <div class="search-bar" id="searchBar" style="display:none;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search transactions, notes, categories...">
+            <button class="search-close" id="searchCloseBtn">&times;</button>
+        </div>
+
+        <!-- BUDGET CARD -->
+        <div class="budget-card" id="budgetCard" style="display:none;">
+            <div class="budget-header">
+                <div><p class="budget-label">Monthly Budget</p><p class="budget-amount" id="budgetAmount">₹0 / ₹0</p></div>
+                <p class="budget-percent" id="budgetPercent">0%</p>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="budgetProgress"></div></div>
+            <p class="budget-status" id="budgetStatus"></p>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></button>
+            <button class="nav-item" data-page="calendar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Calendar</span></button>
+            <button class="nav-item nav-add" id="addBtn"><div class="add-btn-circle"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></button>
+            <button class="nav-item" data-page="stats"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Stats</span></button>
+            <button class="nav-item" data-page="profile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Me</span></button>
+        </nav>
+
+        <main class="pages-container">
+
+            <!-- ===== HOME ===== -->
+            <section class="page active" id="page-home">
+                <div class="quick-stats">
+                    <div class="quick-stat" data-q="today"><p class="qs-label">Today</p><p class="qs-value" id="quickToday">₹0</p></div>
+                    <div class="quick-stat" data-q="week"><p class="qs-label">This Week</p><p class="qs-value" id="quickWeek">₹0</p></div>
+                    <div class="quick-stat" data-q="month"><p class="qs-label">This Month</p><p class="qs-value" id="quickMonth">₹0</p></div>
+                </div>
+
+                <div class="section-header">
+                    <h3>Transactions</h3>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">All</button>
+                        <button class="filter-tab" data-filter="income">Income</button>
+                        <button class="filter-tab" data-filter="expense">Expense</button>
+                    </div>
+                </div>
+                <div class="transaction-list" id="transactionList">
+                    <div class="empty-state">
+                        <span class="empty-emoji">🧾</span>
+                        <p>No transactions yet</p>
+                        <p class="empty-sub">Tap + to add your first transaction</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== CALENDAR ===== -->
+            <section class="page" id="page-calendar">
+                <div class="section-header calendar-header">
+                    <button class="cal-nav" id="calPrev">‹</button>
+                    <h3 id="calMonthLabel">—</h3>
+                    <button class="cal-nav" id="calNext">›</button>
+                </div>
+                <div class="calendar-weekdays">
+                    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+                <div class="cal-summary" id="calSummary">
+                    <p>Select a date to see transactions</p>
+                </div>
+                <div class="transaction-list" id="calTransactionList"></div>
+            </section>
+
+            <!-- ===== STATS ===== -->
+            <section class="page" id="page-stats">
+                <div class="section-header">
+                    <h3>Statistics</h3>
+                    <select id="statsPeriod" class="period-select">
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="stats-summary">
+                    <div class="stats-card income-card"><p class="stats-card-label">Income</p><p class="stats-card-value" id="statsIncome">₹0</p></div>
+                    <div class="stats-card expense-card"><p class="stats-card-label">Expenses</p><p class="stats-card-value" id="statsExpense">₹0</p></div>
+                    <div class="stats-card savings-card"><p class="stats-card-label">Savings</p><p class="stats-card-value" id="statsSavings">₹0</p></div>
+                </div>
+                <div class="chart-container">
+                    <h4>Spending by Category</h4>
+                    <div id="categoryChart" class="category-chart"><p class="chart-placeholder">No data yet</p></div>
+                </div>
+                <div class="chart-container">
+                    <h4>Income vs Expense Trend</h4>
+                    <canvas id="trendChart" height="180"></canvas>
+                </div>
+                <div class="chart-container" id="topExpensesContainer">
+                    <h4>Top Expenses</h4>
+                    <div id="topExpensesList" class="top-expenses-list"></div>
+                </div>
+            </section>
+
+            <!-- ===== PROFILE ===== -->
+            <section class="page" id="page-profile">
+                <div class="profile-header">
+                    <div class="avatar" id="profileAvatar">S</div>
+                    <div class="profile-info">
+                        <h3 id="profileName">Student</h3>
+                        <p id="profileEmail">student@paisa.app</p>
+                    </div>
+                </div>
+
+                <p class="settings-group-label">Money</p>
+                <div class="settings-list">
+                    <div class="setting-item" id="walletsSetting">
+                        <div class="setting-icon" style="background:#E3F2FD;"><span>💳</span></div>
+                        <div class="setting-info"><p class="setting-title">Wallets / Accounts</p><p class="setting-sub" id="walletsSub">Cash, UPI, Bank...</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="budgetSetting">
+                        <div class="setting-icon" style="background:#FFF3E0;"><span>🎯</span></div>
+                        <div class="setting-info"><p class="setting-title">Budget & Goals</p><p class="setting-sub">Monthly budget, savings goals</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="debtsSetting">
+                        <div class="setting-icon" style="background:#FCE4EC;"><span>🤝</span></div>
+                        <div class="setting-info"><p class="setting-title">Udhaar / Debts</p><p class="setting-sub" id="debtsSub">Money given & taken</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="recurringSetting">
+                        <div class="setting-icon" style="background:#E8F5E9;"><span>🔁</span></div>
+                        <div class="setting-info"><p class="setting-title">Recurring Transactions</p><p class="setting-sub" id="recurringSub">Rent, subscriptions, EMI</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="remindersSetting">
+                        <div class="setting-icon" style="background:#FFF8E1;"><span>🔔</span></div>
+                        <div class="setting-info"><p class="setting-title">Bill Reminders</p><p class="setting-sub" id="remindersSub">Never miss a due date</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </div>
+
+                <p class="settings-group-label">Preferences</p>
+                <div class="settings-list">
+                    <div class="setting-item" id="editProfile">
+                        <div class="setting-icon" style="background:#E3F2FD;"><span>👤</span></div>
+                        <div class="setting-info"><p class="setting-title">Edit Profile</p><p class="setting-sub">Name & email</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="currencySetting">
+                        <div class="setting-icon" style="background:#FFF3E0;"><span>💱</span></div>
+                        <div class="setting-info"><p class="setting-title">Currency</p><p class="setting-sub" id="currentCurrency">₹ INR</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="categoriesSetting">
+                        <div class="setting-icon" style="background:#E8F5E9;"><span>🏷️</span></div>
+                        <div class="setting-info"><p class="setting-title">Categories</p><p class="setting-sub">Add or remove categories</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-icon" style="background:#F3E5F5;"><span>🌓</span></div>
+                        <div class="setting-info"><p class="setting-title">Dark Mode</p><p class="setting-sub" id="themeSub">Light</p></div>
+                        <label class="toggle"><input type="checkbox" id="darkToggle"><span class="toggle-slider"></span></label>
+                    </div>
+                    <div class="setting-item" id="lockSetting">
+                        <div class="setting-icon" style="background:#FFEBEE;"><span>🔒</span></div>
+                        <div class="setting-info"><p class="setting-title">App Lock</p><p class="setting-sub" id="lockStatus">PIN enabled</p></div>
+                        <label class="toggle"><input type="checkbox" id="lockToggle" checked><span class="toggle-slider"></span></label>
+                    </div>
+                    <div class="setting-item" id="changePinSetting">
+                        <div class="setting-icon" style="background:#E8EAF6;"><span>🔑</span></div>
+                        <div class="setting-info"><p class="setting-title">Change PIN</p><p class="setting-sub">Update your 4-digit PIN</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </div>
+
+                <p class="settings-group-label">Backup</p>
+                <div class="settings-list">
+                    <div class="setting-item" id="driveBackup">
+                        <div class="setting-icon" style="background:#E1F5FE;"><span>☁️</span></div>
+                        <div class="setting-info"><p class="setting-title">Backup to Google Drive</p><p class="setting-sub">Save a copy to your cloud</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="localBackup">
+                        <div class="setting-icon" style="background:#F1F8E9;"><span>💾</span></div>
+                        <div class="setting-info"><p class="setting-title">Local Backup</p><p class="setting-sub">Download JSON / CSV to phone</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                    <div class="setting-item" id="restoreBackup">
+                        <div class="setting-icon" style="background:#FCE4EC;"><span>📥</span></div>
+                        <div class="setting-info"><p class="setting-title">Restore from Backup</p><p class="setting-sub">Import a previous backup</p></div>
+                        <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </div>
+
+                <p class="settings-group-label">Danger Zone</p>
+                <div class="settings-list">
+                    <div class="setting-item danger" id="resetData">
+                        <div class="setting-icon" style="background:#FFEBEE;"><span>🗑️</span></div>
+                        <div class="setting-info"><p class="setting-title danger-text">Reset All Data</p><p class="setting-sub">Delete everything</p></div>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </div>
+
+                <div class="app-credit">
+                    <p class="credit-owl">🦉</p>
+                    <p class="credit-name">Paisa Tracker</p>
+                    <p class="credit-by">Crafted with care by <strong>TheOwl</strong></p>
+                    <p class="app-version" id="appVersion">v2.0.0</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============ ADD TRANSACTION MODAL ============ -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal bottom-sheet">
+            <div class="modal-header"><h3 id="modalTitle">Add Transaction</h3><button class="modal-close" id="closeAddModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="type-toggle">
+                    <button class="type-btn expense active" data-type="expense">💸 Expense</button>
+                    <button class="type-btn income" data-type="income">💰 Income</button>
+                </div>
+                <div class="input-group">
+                    <label>Amount</label>
+                    <div class="input-with-prefix big">
+                        <span class="input-prefix" id="amountPrefix">₹</span>
+                        <input type="number" id="txAmount" placeholder="0" min="0" step="0.01" inputmode="decimal">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Category</label>
+                    <div class="category-grid" id="categoryGrid"></div>
+                </div>
+                <div class="input-row-2">
+                    <div class="input-group">
+                        <label>Wallet</label>
+                        <select id="txWallet"></select>
+                    </div>
+                    <div class="input-group">
+                        <label>Payment</label>
+                        <select id="txMethod">
+                            <option value="cash">💵 Cash</option>
+                            <option value="upi">📱 UPI</option>
+                            <option value="card">💳 Card</option>
+                            <option value="bank">🏦 Bank</option>
+                            <option value="other">💰 Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Note (optional)</label>
+                    <input type="text" id="txNote" placeholder="e.g. Chai with friends" maxlength="100">
+                </div>
+                <div class="input-group">
+                    <label>Date</label>
+                    <input type="date" id="txDate">
+                </div>
+                <button class="btn-primary btn-block" id="saveTxBtn">Save Transaction</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ BUDGET & GOALS MODAL ============ -->
+    <div class="modal-overlay" id="budgetModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Budget & Goals</h3><button class="modal-close" data-close="budgetModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Monthly Budget Limit</label>
+                    <div class="input-with-prefix"><span class="input-prefix" id="budPrefix">₹</span><input type="number" id="budInput" placeholder="10000" min="0"></div>
+                </div>
+                <button class="btn-primary" id="saveBudgetBtn">Save Budget</button>
+
+                <hr class="modal-divider">
+                <h4 class="sub-heading">Savings Goals 🎯</h4>
+                <div id="goalsList" class="goals-list"></div>
+                <button class="btn-outline" id="addGoalBtn">+ Add Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ GOAL MODAL ============ -->
+    <div class="modal-overlay" id="goalModal">
+        <div class="modal">
+            <div class="modal-header"><h3 id="goalModalTitle">Add Goal</h3><button class="modal-close" data-close="goalModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="input-group"><label>Goal Name</label><input type="text" id="goalName" placeholder="e.g. New Laptop 🎧"></div>
+                <div class="input-group"><label>Target Amount</label><div class="input-with-prefix"><span class="input-prefix" id="goalPrefix">₹</span><input type="number" id="goalTarget" placeholder="0" min="0"></div></div>
+                <div class="input-group"><label>Saved So Far</label><div class="input-with-prefix"><span class="input-prefix" id="goalSavedPrefix">₹</span><input type="number" id="goalSaved" placeholder="0" min="0" value="0"></div></div>
+                <div class="input-group"><label>Target Date</label><input type="date" id="goalDate"></div>
+                <button class="btn-primary btn-block" id="saveGoalBtn">Save Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ WALLETS MODAL ============ -->
+    <div class="modal-overlay" id="walletsModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Wallets / Accounts</h3><button class="modal-close" data-close="walletsModal">&times;</button></div>
+            <div class="modal-body">
+                <div id="walletsList" class="wallets-list"></div>
+                <div class="add-cat-row">
+                    <input type="text" id="newWalletName" placeholder="Wallet name (e.g. Paytm)">
+                    <input type="text" id="newWalletIcon" placeholder="💳" maxlength="2" class="cat-icon-input">
+                    <button class="btn-primary" id="addWalletBtn">Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ DEBTS MODAL ============ -->
+    <div class="modal-overlay" id="debtsModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Udhaar / Debts 🤝</h3><button class="modal-close" data-close="debtsModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="debt-tabs">
+                    <button class="debt-tab active" data-dtype="given">💰 I Gave</button>
+                    <button class="debt-tab" data-dtype="taken">🙏 I Took</button>
+                </div>
+                <div id="debtsList" class="debts-list"></div>
+                <button class="btn-outline" id="addDebtBtn">+ Add Entry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ DEBT ENTRY MODAL ============ -->
+    <div class="modal-overlay" id="debtEntryModal">
+        <div class="modal">
+            <div class="modal-header"><h3 id="debtEntryTitle">Add Udhaar</h3><button class="modal-close" data-close="debtEntryModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="input-group"><label>Person's Name</label><input type="text" id="debtPerson" placeholder="e.g. Rohan"></div>
+                <div class="input-group"><label>Amount</label><div class="input-with-prefix"><span class="input-prefix" id="debtPrefix">₹</span><input type="number" id="debtAmount" placeholder="0" min="0"></div></div>
+                <div class="input-group"><label>Note</label><input type="text" id="debtNote" placeholder="What for?"></div>
+                <div class="input-group"><label>Date</label><input type="date" id="debtDate"></div>
+                <button class="btn-primary btn-block" id="saveDebtBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ RECURRING MODAL ============ -->
+    <div class="modal-overlay" id="recurringModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Recurring Transactions 🔁</h3><button class="modal-close" data-close="recurringModal">&times;</button></div>
+            <div class="modal-body">
+                <div id="recurringList" class="recurring-list"></div>
+                <button class="btn-outline" id="addRecurringBtn">+ Add Recurring</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ RECURRING ENTRY MODAL ============ -->
+    <div class="modal-overlay" id="recurringEntryModal">
+        <div class="modal">
+            <div class="modal-header"><h3 id="recurringEntryTitle">Add Recurring</h3><button class="modal-close" data-close="recurringEntryModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="type-toggle small">
+                    <button class="type-btn expense active" data-rtype="expense">Expense</button>
+                    <button class="type-btn income" data-rtype="income">Income</button>
+                </div>
+                <div class="input-group"><label>Title</label><input type="text" id="recTitle" placeholder="e.g. Hostel Rent"></div>
+                <div class="input-group"><label>Amount</label><div class="input-with-prefix"><span class="input-prefix" id="recPrefix">₹</span><input type="number" id="recAmount" placeholder="0" min="0"></div></div>
+                <div class="input-group">
+                    <label>Repeat Every</label>
+                    <select id="recFrequency">
+                        <option value="daily">Day</option>
+                        <option value="weekly" selected>Week</option>
+                        <option value="monthly">Month</option>
+                        <option value="yearly">Year</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>Start Date</label><input type="date" id="recDate"></div>
+                <button class="btn-primary btn-block" id="saveRecurringBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ REMINDERS MODAL ============ -->
+    <div class="modal-overlay" id="remindersModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Bill Reminders 🔔</h3><button class="modal-close" data-close="remindersModal">&times;</button></div>
+            <div class="modal-body">
+                <div id="remindersList" class="reminders-list"></div>
+                <button class="btn-outline" id="addReminderBtn">+ Add Reminder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ REMINDER ENTRY MODAL ============ -->
+    <div class="modal-overlay" id="reminderModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Add Reminder</h3><button class="modal-close" data-close="reminderModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="input-group"><label>Title</label><input type="text" id="remTitle" placeholder="e.g. Mobile Recharge"></div>
+                <div class="input-group"><label>Amount</label><div class="input-with-prefix"><span class="input-prefix" id="remPrefix">₹</span><input type="number" id="remAmount" placeholder="0" min="0"></div></div>
+                <div class="input-group"><label>Due Date</label><input type="date" id="remDate"></div>
+                <button class="btn-primary btn-block" id="saveReminderBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ PROFILE MODAL ============ -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Edit Profile</h3><button class="modal-close" data-close="profileModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="input-group"><label>Name</label><input type="text" id="editName" placeholder="Your name"></div>
+                <div class="input-group"><label>Email</label><input type="email" id="editEmail" placeholder="your@email.com"></div>
+                <button class="btn-primary btn-block" id="saveProfileBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ PIN MODAL ============ -->
+    <div class="modal-overlay" id="pinModal">
+        <div class="modal small-modal">
+            <div class="modal-header"><h3 id="pinModalTitle">Change PIN</h3><button class="modal-close" data-close="pinModal">&times;</button></div>
+            <div class="modal-body">
+                <p class="modal-hint" id="pinModalHint">Enter new 4-digit PIN</p>
+                <div class="pin-input-row">
+                    <input type="tel" id="pinInput1" maxlength="1" class="pin-input" inputmode="numeric">
+                    <input type="tel" id="pinInput2" maxlength="1" class="pin-input" inputmode="numeric">
+                    <input type="tel" id="pinInput3" maxlength="1" class="pin-input" inputmode="numeric">
+                    <input type="tel" id="pinInput4" maxlength="1" class="pin-input" inputmode="numeric">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ CURRENCY MODAL ============ -->
+    <div class="modal-overlay" id="currencyModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Select Currency</h3><button class="modal-close" data-close="currencyModal">&times;</button></div>
+            <div class="modal-body"><div class="currency-list" id="currencyList"></div></div>
+        </div>
+    </div>
+
+    <!-- ============ CATEGORIES MODAL ============ -->
+    <div class="modal-overlay" id="categoriesModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Categories</h3><button class="modal-close" data-close="categoriesModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="cat-tabs">
+                    <button class="cat-tab active" data-ctype="expense">Expense</button>
+                    <button class="cat-tab" data-ctype="income">Income</button>
+                </div>
+                <div id="catListContainer" class="cat-manage-list"></div>
+                <div class="add-cat-row">
+                    <input type="text" id="newCatName" placeholder="Category name">
+                    <input type="text" id="newCatIcon" placeholder="🔍" maxlength="2" class="cat-icon-input">
+                    <button class="btn-primary" id="addCatBtn">Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ WALLET SWITCHER ============ -->
+    <div class="modal-overlay" id="walletSwitchModal">
+        <div class="modal small-modal">
+            <div class="modal-header"><h3>Select Wallet</h3><button class="modal-close" data-close="walletSwitchModal">&times;</button></div>
+            <div class="modal-body"><div id="walletSwitchList" class="wallet-switch-list"></div></div>
+        </div>
+    </div>
+
+    <!-- ============ TX DETAIL MODAL ============ -->
+    <div class="modal-overlay" id="txDetailModal">
+        <div class="modal">
+            <div class="modal-header"><h3>Transaction Details</h3><button class="modal-close" data-close="txDetailModal">&times;</button></div>
+            <div class="modal-body" id="txDetailBody"></div>
+        </div>
+    </div>
+
+    <!-- ============ TOAST ============ -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ============ CONFIRM ============ -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal small-modal">
+            <div class="modal-body">
+                <h3 id="confirmTitle">Confirm</h3>
+                <p id="confirmMessage">Are you sure?</p>
+                <div class="confirm-actions">
+                    <button class="btn-outline" id="confirmCancel">Cancel</button>
+                    <button class="btn-danger" id="confirmOk">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="cordova.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/chart.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
